@@ -568,7 +568,7 @@
   function defeatEnemy(index,deferReward=false){const target=enemies[index];if(!target)return;const x=target.x,y=target.y;enemies.splice(index,1);killCount+=1;rewardKill(x,y);if(gameMode==='normal'&&killCount>=targetKills)pendingWin=true;if(deferReward){pendingReward=true;return;}openUpgradeSelection();}
   function flushDeferredReward(){if(!pendingReward||upgradePending||matchEnded)return;pendingReward=false;openUpgradeSelection();}
   function tickRingList(list,dt,grow){for(let i=list.length-1;i>=0;i--){const ring=list[i];ring.life-=dt;ring.r+=grow*dt;if(ring.life<=0)list.splice(i,1);}}
-  function updateSkillEffects(dt){tickRingList(shiftRings,dt,190);tickRingList(flameRings,dt,150);tickRingList(shieldRings,dt,240);tickRingList(blinkRings,dt,210);for(let i=blinkAfterimages.length-1;i>=0;i--){blinkAfterimages[i].life-=dt;if(blinkAfterimages[i].life<=0)blinkAfterimages.splice(i,1);}for(let i=shuraBeams.length-1;i>=0;i--){shuraBeams[i].life-=dt;if(shuraBeams[i].life<=0)shuraBeams.splice(i,1);}for(let i=skillBreakFx.length-1;i>=0;i--){const fx=skillBreakFx[i];fx.life-=dt;for(const piece of fx.pieces){piece.x+=piece.vx*dt;piece.y+=piece.vy*dt;piece.vy+=210*dt;piece.vx*=.985;piece.vy*=.985;piece.rot+=piece.spin*dt;}if(fx.life<=0)skillBreakFx.splice(i,1);}if(formationFx){formationFx.life-=dt;if(formationFx.life<=0)formationFx=null;}if(hellBeamFx){hellBeamFx.life-=dt;if(hellBeamFx.life<=0)hellBeamFx=null;}bossAlertTimer=Math.max(0,bossAlertTimer-dt);bossAlertPulse=Math.max(0,bossAlertPulse-dt*1.7);shieldFx=Math.max(0,shieldFx-dt);shieldReflectFx=Math.max(0,shieldReflectFx-dt);}
+  function updateSkillEffects(dt){tickRingList(shiftRings,dt,190);tickRingList(flameRings,dt,150);tickRingList(shieldRings,dt,240);tickRingList(blinkRings,dt,210);for(let i=blinkAfterimages.length-1;i>=0;i--){blinkAfterimages[i].life-=dt;if(blinkAfterimages[i].life<=0)blinkAfterimages.splice(i,1);}for(let i=shuraBeams.length-1;i>=0;i--){shuraBeams[i].life-=dt;if(shuraBeams[i].life<=0)shuraBeams.splice(i,1);}for(let i=skillBreakFx.length-1;i>=0;i--){const fx=skillBreakFx[i];fx.life-=dt;for(const piece of fx.pieces){piece.x+=piece.vx*dt;piece.y+=piece.vy*dt;piece.vy+=(piece.gravity??210)*dt;const drag=piece.drag??.985;piece.vx*=drag;piece.vy*=drag;piece.rot+=piece.spin*dt;}if(fx.life<=0)skillBreakFx.splice(i,1);}if(formationFx){formationFx.life-=dt;if(formationFx.life<=0)formationFx=null;}if(hellBeamFx){hellBeamFx.life-=dt;if(hellBeamFx.life<=0)hellBeamFx=null;}bossAlertTimer=Math.max(0,bossAlertTimer-dt);bossAlertPulse=Math.max(0,bossAlertPulse-dt*1.7);shieldFx=Math.max(0,shieldFx-dt);shieldReflectFx=Math.max(0,shieldReflectFx-dt);}
   function updateFlameAura(dt){
     if(!flameSkill||flameAura<=0)return;
     flameAura=Math.max(0,flameAura-dt);
@@ -591,15 +591,16 @@
     const pieces=[];
     for(let i=0;i<24;i++){
       const angle=Math.random()*Math.PI*2;
-      const speed=rand(60,230)*(target.isBoss?1.08:1);
-      pieces.push({x:x+rand(-target.r*.55,target.r*.55),y:y+rand(-target.r*.55,target.r*.55),vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-rand(25,90),rot:rand(0,Math.PI*2),spin:rand(-12,12),size:rand(2,7),shade:i%4===0?accent:i%4===1?base:'#a7c8d2'});
+      const speed=rand(30,125)*(target.isBoss?1.08:1);
+      pieces.push({x:x+rand(-target.r*.55,target.r*.55),y:y+rand(-target.r*.55,target.r*.55),vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-rand(18,56),rot:rand(0,Math.PI*2),spin:rand(-7,7),gravity:55,drag:.995,size:rand(2,7),shade:i%4===0?accent:i%4===1?base:'#a7c8d2'});
     }
-    skillBreakFx.push({x,y,life:.92,max:.92,color:accent,accent:base,pieces});
-    burst(x,y,base,18);
-    burst(x,y,accent,12);
+    skillBreakFx.push({x,y,life:2.4,max:2.4,color:accent,accent:base,pieces});
+    for(let i=0;i<26;i++){const angle=Math.random()*Math.PI*2,speed=rand(18,86);particles.push({x:x+rand(-target.r*.35,target.r*.35),y:y+rand(-target.r*.35,target.r*.35),vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-rand(10,35),life:rand(1.35,2.25),max:2.25,color:i%3===0?accent:base,r:rand(1.2,3.2)});}
+    burst(x,y,base,14);
+    burst(x,y,accent,10);
     shake=Math.max(shake,.24);
   }
-  function releasePulse(){if(!running||paused||matchEnded||pulseCharges<=0||pulseFx||hellDebuff>0||hellCharging)return;pulseRangeReveal=.9;let index=-1,best=Infinity;const maxDistanceSq=pulseRange*pulseRange;for(let i=0;i<enemies.length;i++){const d=(enemies[i].x-player.x)**2+(enemies[i].y-player.y)**2;if(d<=maxDistanceSq&&d<best){best=d;index=i;}}if(index<0){statusEl.textContent=enemies.length?'脉冲范围内没有敌军':'当前没有敌军';return;}const target=enemies[index];if(pulseCharges<=1)emitSkillIconBreak('pulse');pulseCharges-=1;pulseUsed=pulseCharges<=0;pulseFx={x:player.x,y:player.y,targetX:target.x,targetY:target.y,target,r:18,life:.78,max:.78};pulseFlash=.18;shake=.3;burst(player.x,player.y,'#9cf7ff',34);burst(target.x,target.y,'#fff2b2',26);emitTankPowderEffect(target);damageEnemy(target,target.isBoss?BOSS_PULSE_DAMAGE:target.hp+99,'pulse',true);}
+  function releasePulse(){if(!running||paused||matchEnded||pulseCharges<=0||pulseFx||hellDebuff>0||hellCharging)return;pulseRangeReveal=.9;let index=-1,best=Infinity;const maxDistanceSq=pulseRange*pulseRange;for(let i=0;i<enemies.length;i++){const d=(enemies[i].x-player.x)**2+(enemies[i].y-player.y)**2;if(d<=maxDistanceSq&&d<best){best=d;index=i;}}if(index<0){statusEl.textContent=enemies.length?'脉冲范围内没有敌军':'当前没有敌军';return;}const target=enemies[index];if(pulseCharges<=1)emitSkillIconBreak('pulse');pulseCharges-=1;pulseUsed=pulseCharges<=0;pulseFx={x:player.x,y:player.y,targetX:target.x,targetY:target.y,target,r:18,life:2.4,max:2.4,beamLife:1.05,beamMax:1.05};pulseFlash=.18;shake=.3;burst(player.x,player.y,'#9cf7ff',34);burst(target.x,target.y,'#fff2b2',26);emitTankPowderEffect(target);damageEnemy(target,target.isBoss?BOSS_PULSE_DAMAGE:target.hp+99,'pulse',true);}
   function moveTank(t,dx,dy,dt,speedScale=1){ if(dx||dy){const m=Math.hypot(dx,dy)||1;dx/=m;dy/=m;const stepSpeed=t.speed*speedScale;t.x+=dx*stepSpeed*dt;t.y+=dy*stepSpeed*dt;if(t===player){ if(Math.abs(dx)>Math.abs(dy))t.dir=dx>0?'right':'left';else t.dir=dy>0?'down':'up'; }} t.x=clamp(t.x,t.r+18,W-t.r-18);t.y=clamp(t.y,t.r+18,H-t.r-18); for(const w of walls){if(circleHitsWall(t,w)){t.x-=dx*t.speed*speedScale*dt;t.y-=dy*t.speed*speedScale*dt;}} }
   function tryNudgeTank(t,dx,dy){const ox=t.x,oy=t.y;t.x=clamp(t.x+dx,t.r+18,W-t.r-18);t.y=clamp(t.y+dy,t.r+18,H-t.r-18);for(const w of walls){if(circleHitsWall(t,w)){t.x=ox;t.y=oy;return false;}}return true;}
   function applyKnockback(t,dt){if(!t||(!t.knockbackX&&!t.knockbackY))return;tryNudgeTank(t,t.knockbackX*dt,t.knockbackY*dt);const decay=Math.pow(.018,dt);t.knockbackX*=decay;t.knockbackY*=decay;if(Math.hypot(t.knockbackX,t.knockbackY)<2){t.knockbackX=0;t.knockbackY=0;}}
@@ -639,7 +640,7 @@
       }
     }else{
       if(!spawnImmediateEnemyIfNeeded())updateNormalSpawn();
-      if(enemies.length===0&&spawnRemaining<=0){finish(true,'击败 '+targetKills+' 名敌人');return;}
+      if(!pulseFx&&enemies.length===0&&spawnRemaining<=0){finish(true,'击败 '+targetKills+' 名敌人');return;}
     }
     formationAttackTimer-=dt;
     if(!formationAttackUsed&&waveLeft===0&&enemies.length>0&&formationAttackTimer<=0)triggerFormationAttack();
@@ -704,7 +705,7 @@
         statusEl.textContent='坦克碰撞：双方受到 '+collisionDamage+' 伤害';
       }
     }
-    if(pendingReward&&!upgradePending&&!matchEnded)flushDeferredReward();
+    if(pendingReward&&!pulseFx&&!upgradePending&&!matchEnded)flushDeferredReward();
     if(upgradePending||matchEnded){updateHud();return;}
     for(let i=bullets.length-1;i>=0;i--){
       const b=bullets[i];
@@ -749,7 +750,8 @@
     pulseRangeReveal=Math.max(0,pulseRangeReveal-dt);
     if(pulseFx){
       pulseFx.life-=dt;
-      pulseFx.r+=dt*920;
+      pulseFx.beamLife=Math.max(0,(pulseFx.beamLife??pulseFx.life)-dt);
+      pulseFx.r+=dt*560;
       if(pulseFx.life<=0){
         pulseFx=null;
         flushDeferredReward();
@@ -861,12 +863,12 @@
   function drawShiftEffects(){if(!shiftRings.length)return;ctx.save();ctx.globalCompositeOperation='lighter';for(const ring of shiftRings){const a=Math.max(0,ring.life/ring.max);ctx.globalAlpha=a*.8;ctx.strokeStyle='#f1f4f6';ctx.lineWidth=3;ctx.shadowColor='#f1f4f6';ctx.shadowBlur=18;ctx.beginPath();ctx.arc(ring.x,ring.y,ring.r,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;ctx.globalAlpha=a*.48;ctx.strokeStyle='#aeb8c2';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(ring.x,ring.y,ring.r*.62,-performance.now()/280,performance.now()/280+Math.PI*1.35);ctx.stroke();for(let i=0;i<5;i++){const angle=performance.now()/420+i*Math.PI*2/5;const inner=ring.r*.72,outer=ring.r*(1.12+Math.sin(angle*2)*.08);ctx.globalAlpha=a*.26;ctx.beginPath();ctx.moveTo(ring.x+Math.cos(angle)*inner,ring.y+Math.sin(angle)*inner);ctx.lineTo(ring.x+Math.cos(angle)*outer,ring.y+Math.sin(angle)*outer);ctx.stroke();}}ctx.restore();}
   function drawFlameEffects(){if(!player)return;const now=performance.now()/1000;ctx.save();ctx.globalCompositeOperation='lighter';if(flameSkill&&flameAura>0){const fade=Math.max(0,flameAura/flameAuraMax);const radius=player.r+38+Math.sin(now*8)*2;const glow=ctx.createRadialGradient(player.x,player.y,player.r+8,player.x,player.y,radius+18);glow.addColorStop(0,'rgba(94,25,127,'+(fade*.25)+')');glow.addColorStop(.6,'rgba(145,51,201,'+(fade*.2)+')');glow.addColorStop(1,'rgba(50,8,70,0)');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(player.x,player.y,radius+18,0,Math.PI*2);ctx.fill();ctx.globalAlpha=fade*.9;ctx.strokeStyle='#9b4bd1';ctx.lineWidth=3;ctx.shadowColor='#8f35c5';ctx.shadowBlur=18;ctx.beginPath();ctx.arc(player.x,player.y,radius,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;for(let i=0;i<14;i++){const angle=now*2.2+i*Math.PI*2/14;const x=player.x+Math.cos(angle)*radius;const y=player.y+Math.sin(angle)*radius;const h=5+4*(.5+.5*Math.sin(now*9+i));ctx.globalAlpha=fade*(.42+.3*Math.sin(now*7+i)*.5);ctx.fillStyle=i%2?'#a848da':'#351043';ctx.beginPath();ctx.moveTo(x-3,y+4);ctx.quadraticCurveTo(x-5,y-h,x,y-h-6);ctx.quadraticCurveTo(x+5,y-h,x+3,y+4);ctx.closePath();ctx.fill();}}for(const ring of flameRings){const a=Math.max(0,ring.life/ring.max);ctx.globalAlpha=a*.75;ctx.strokeStyle='#a84bd8';ctx.lineWidth=2.5;ctx.shadowColor='#8d35bf';ctx.shadowBlur=14;ctx.beginPath();ctx.arc(ring.x,ring.y,ring.r,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;ctx.globalAlpha=a*.35;ctx.strokeStyle='#351043';ctx.lineWidth=4;ctx.beginPath();ctx.arc(ring.x,ring.y,ring.r*.68,0,Math.PI*2);ctx.stroke();}ctx.restore();}
   function drawShield(){if(!player||(!shieldActive&&!shieldFx&&!shieldReflectFx&&!shieldRings.length))return;const a=shieldActive>0?Math.min(1,shieldActive):0;ctx.save();ctx.globalCompositeOperation='lighter';if(a){ctx.globalAlpha=.18+.28*a;const glow=ctx.createRadialGradient(player.x,player.y,player.r,player.x,player.y,player.r+38);glow.addColorStop(0,'rgba(255,252,238,.5)');glow.addColorStop(1,'rgba(255,248,220,0)');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(player.x,player.y,player.r+38,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.9;ctx.strokeStyle='#fffaf0';ctx.lineWidth=3;ctx.setLineDash([9,5]);ctx.beginPath();ctx.arc(player.x,player.y,player.r+15,performance.now()/300,performance.now()/300+Math.PI*1.7);ctx.stroke();ctx.setLineDash([]);}if(shieldFx>0){const p=1-shieldFx/.72;ctx.globalAlpha=(1-p)*.85;ctx.strokeStyle='#fffdf5';ctx.lineWidth=4;ctx.shadowColor='#fff9df';ctx.shadowBlur=22;ctx.beginPath();ctx.arc(player.x,player.y,player.r+12+p*62,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;}if(shieldReflectFx>0){const p=1-shieldReflectFx/.42;ctx.globalAlpha=(1-p)*.9;ctx.strokeStyle='#fffef8';ctx.lineWidth=2;ctx.beginPath();ctx.arc(player.x,player.y,player.r+18+p*28,0,Math.PI*2);ctx.stroke();}ctx.restore();if(shieldRings.length){ctx.save();ctx.globalCompositeOperation='lighter';for(const ring of shieldRings){const fade=Math.max(0,ring.life/ring.max);ctx.globalAlpha=fade*.82;ctx.strokeStyle='#fffaf0';ctx.lineWidth=2.5;ctx.shadowColor='#fff7d7';ctx.shadowBlur=17;ctx.beginPath();ctx.arc(ring.x,ring.y,ring.r,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;}ctx.restore();}}
-  function drawPulseEffect(){if(!pulseFx)return;const a=Math.max(0,pulseFx.life/pulseFx.max),phase=(1-a)*Math.PI*2;ctx.save();ctx.globalCompositeOperation='lighter';
+  function drawPulseEffect(){if(!pulseFx)return;const a=Math.max(0,pulseFx.life/pulseFx.max),beamA=Math.max(0,(pulseFx.beamLife??pulseFx.life)/(pulseFx.beamMax??pulseFx.max)),phase=(1-a)*Math.PI*2;ctx.save();ctx.globalCompositeOperation='lighter';
     const glow=ctx.createRadialGradient(pulseFx.x,pulseFx.y,0,pulseFx.x,pulseFx.y,pulseFx.r*1.25);glow.addColorStop(0,'rgba(220,255,255,.82)');glow.addColorStop(.22,'rgba(120,244,255,.35)');glow.addColorStop(1,'rgba(70,210,255,0)');ctx.fillStyle=glow;ctx.globalAlpha=Math.min(1,a+.25);ctx.beginPath();ctx.arc(pulseFx.x,pulseFx.y,pulseFx.r*1.25,0,Math.PI*2);ctx.fill();
     ctx.globalAlpha=a;ctx.strokeStyle='#78f4ff';ctx.lineWidth=5;ctx.shadowColor='#6defff';ctx.shadowBlur=24;ctx.beginPath();ctx.arc(pulseFx.x,pulseFx.y,pulseFx.r,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;
     ctx.globalAlpha=a*.72;ctx.lineWidth=2;ctx.beginPath();ctx.arc(pulseFx.x,pulseFx.y,pulseFx.r*.62,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=a*.42;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(pulseFx.x,pulseFx.y,pulseFx.r*1.16,phase*.5,phase*.5+Math.PI*1.5);ctx.stroke();
-    const dx=pulseFx.targetX-pulseFx.x,dy=pulseFx.targetY-pulseFx.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;ctx.globalAlpha=a*.92;ctx.strokeStyle='#d8ffff';ctx.lineWidth=3;ctx.shadowColor='#b9ffff';ctx.shadowBlur=16;ctx.beginPath();ctx.moveTo(pulseFx.x,pulseFx.y);ctx.lineTo(pulseFx.targetX,pulseFx.targetY);ctx.stroke();ctx.shadowBlur=0;
-    ctx.globalAlpha=a*.75;ctx.strokeStyle='#7df4ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(pulseFx.x,pulseFx.y);ctx.lineTo(pulseFx.x+dx*.35+nx*10*Math.sin(phase),pulseFx.y+dy*.35+ny*10*Math.sin(phase));ctx.lineTo(pulseFx.x+dx*.7-nx*8*Math.cos(phase),pulseFx.y+dy*.7-ny*8*Math.cos(phase));ctx.lineTo(pulseFx.targetX,pulseFx.targetY);ctx.stroke();
+    const dx=pulseFx.targetX-pulseFx.x,dy=pulseFx.targetY-pulseFx.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;ctx.globalAlpha=beamA*.92;ctx.strokeStyle='#d8ffff';ctx.lineWidth=3;ctx.shadowColor='#b9ffff';ctx.shadowBlur=16;ctx.beginPath();ctx.moveTo(pulseFx.x,pulseFx.y);ctx.lineTo(pulseFx.targetX,pulseFx.targetY);ctx.stroke();ctx.shadowBlur=0;
+    ctx.globalAlpha=beamA*.75;ctx.strokeStyle='#7df4ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(pulseFx.x,pulseFx.y);ctx.lineTo(pulseFx.x+dx*.35+nx*10*Math.sin(phase),pulseFx.y+dy*.35+ny*10*Math.sin(phase));ctx.lineTo(pulseFx.x+dx*.7-nx*8*Math.cos(phase),pulseFx.y+dy*.7-ny*8*Math.cos(phase));ctx.lineTo(pulseFx.targetX,pulseFx.targetY);ctx.stroke();
     ctx.globalAlpha=a;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(pulseFx.targetX,pulseFx.targetY,14+10*(1-a),0,Math.PI*2);ctx.fill();ctx.strokeStyle='#8ff9ff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(pulseFx.targetX,pulseFx.targetY,24+12*(1-a),0,Math.PI*2);ctx.stroke();ctx.restore();}
   function drawSkillBreakEffects(){
     if(!skillBreakFx.length)return;
@@ -1060,6 +1062,24 @@
   document.addEventListener('keydown',captureMovementKeyDown,{capture:true,passive:false});document.addEventListener('keyup',captureMovementKeyUp,{capture:true,passive:false});
   window.addEventListener('keydown',handleKeyDown,{passive:false});window.addEventListener('keyup',handleKeyUp,{passive:false});window.addEventListener('blur',()=>{clearKeys();pointer.down=false;});document.addEventListener('visibilitychange',()=>{if(document.hidden){clearKeys();pointer.down=false;}});window.addEventListener('error',event=>handleRuntimeFault(event.error||event.message));window.addEventListener('unhandledrejection',event=>handleRuntimeFault(event.reason||'未处理的异步错误'));
   updateSetupPanel();refreshStartHint();reset(false);statusEl.textContent='等待出击';updateHud();draw();requestAnimationFrame(frame);
+  if(new URLSearchParams(location.search).has('previewPulse')){
+    window.setTimeout(()=>{
+      start();
+      window.setTimeout(()=>{
+        if(!player)return;
+        if(!enemies.length){
+          spawnEnemy(false,true);
+        }
+        const target=enemies[0];
+        if(!target)return;
+        target.x=player.x;
+        target.y=player.y-78;
+        target.dir='down';
+        target.cool=3;
+        releasePulse();
+      },420);
+    },180);
+  }
 })();
 
 </script>
