@@ -284,7 +284,7 @@
 <div class="shell">
   <main class="game-wrap">
     <canvas id="game" width="960" height="600" tabindex="0" aria-label="坦克大战游戏画布"></canvas>
-    <div id="overlay" class="overlay"><div class="card"><h1 class="title">坦克大战</h1><p class="subtitle">选择玩法和敌人阵法后开始</p><div id="setupPanel" class="setup-panel"><div class="setup-title">战斗配置</div><div class="setup-row"><div class="setup-group"><label for="modeSelect">玩法模式</label><select id="modeSelect" class="setup-select"><option value="normal">常规玩法</option><option value="defense">防御玩法</option></select></div><div class="setup-group"><label for="formationSelect">敌人阵法</label><select id="formationSelect" class="setup-select"><option value="ring">环形包围阵</option><option value="wedge">楔形推进阵</option><option value="cross">十字交叉阵</option></select></div></div><div class="setup-group" id="targetGroup" style="margin-top:10px"><label for="targetSelect">常规玩法胜利目标</label><select id="targetSelect" class="setup-select"><option value="10">击败 10 名敌人</option><option value="15">击败 15 名敌人</option><option value="20">击败 20 名敌人</option></select></div><div id="setupHint" class="setup-hint">最后一个敌人为 Boss，拥有一次性瞬移和穿透破坏死光。</div></div><button id="start" class="btn">开始战斗</button><div id="startKeyHint" class="start-key-hint" aria-live="polite"></div><div id="upgradePanel" class="upgrade-panel hidden"><div id="upgradeChoices" class="upgrade-choices"></div><div class="reroll-row"><button id="reroll" class="btn reroll">重置选项（本次 1 次）</button><div id="upgradeKeyboardHint" class="upgrade-keyboard-hint hidden">本局首次选择奖励时，可用 A / D 或 ← / → 切换，按空格确认，按 E 重置选项</div></div><div id="rerollLabel" class="reroll-label">每次击杀奖励只能重置一次</div></div></div></div>
+    <div id="overlay" class="overlay"><div class="card"><h1 class="title">坦克大战</h1><p class="subtitle">选择玩法和敌人阵法后开始</p><div id="setupPanel" class="setup-panel"><div class="setup-title">战斗配置</div><div class="setup-row"><div class="setup-group"><label for="modeSelect">玩法模式</label><select id="modeSelect" class="setup-select"><option value="normal">常规玩法</option><option value="defense">防御玩法</option></select></div><div class="setup-group"><label for="formationSelect">敌人阵法</label><select id="formationSelect" class="setup-select"><option value="ring">环形包围阵</option><option value="wedge">楔形推进阵</option><option value="cross">十字交叉阵</option></select></div></div><div class="setup-group" id="targetGroup" style="margin-top:10px"><label for="targetSelect">常规玩法胜利目标</label><select id="targetSelect" class="setup-select"><option value="10">击败 10 名敌人</option><option value="15">击败 15 名敌人</option><option value="20">击败 20 名敌人</option></select></div><div id="setupHint" class="setup-hint">最后一个敌人为 Boss，拥有一次性瞬移和穿透破坏死光。</div></div><button id="start" class="btn">开始战斗</button><div id="startKeyHint" class="start-key-hint" aria-live="polite"></div><div id="upgradePanel" class="upgrade-panel hidden"><div id="upgradeChoices" class="upgrade-choices"></div><div class="reroll-row"><button id="reroll" class="btn reroll">重置选项（本次 1 次）</button><div id="upgradeKeyboardHint" class="upgrade-keyboard-hint hidden">选择奖励时，可用 A / D 或 ← / → 切换，按空格确认，按 E 重置选项</div></div><div id="rerollLabel" class="reroll-label">每次击杀奖励只能重置一次</div></div></div></div>
   </main>
   <aside class="side">
     <section class="skill-guide-toggle-panel">
@@ -1012,6 +1012,7 @@
 </script>
 </body>
 </html>
+
 
 
 
