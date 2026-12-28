@@ -629,7 +629,7 @@
     }
     let dx=(isDown('KeyD')||isDown('ArrowRight'))-(isDown('KeyA')||isDown('ArrowLeft'));
     let dy=(isDown('KeyS')||isDown('ArrowDown'))-(isDown('KeyW')||isDown('ArrowUp'));
-    applyKnockback(player,dt);moveTank(player,dx,dy,dt,hellDebuff>0?.45:1);
+    applyKnockback(player,dt);if(!pulseFx)moveTank(player,dx,dy,dt,hellDebuff>0?.45:1);
     if(pointer.down||isDown('Space'))fire(player);
     spawnTimer-=dt;
     if(gameMode==='defense'){
